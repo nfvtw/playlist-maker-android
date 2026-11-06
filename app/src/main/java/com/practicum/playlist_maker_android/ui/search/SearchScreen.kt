@@ -17,14 +17,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.practicum.playlist_maker_android.R
@@ -33,7 +30,6 @@ import com.practicum.playlist_maker_android.ui.view_model.SearchState
 import com.practicum.playlist_maker_android.ui.view_model.SearchViewModel
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
@@ -60,7 +56,7 @@ fun SearchScreen(
             IconButton(onClick = navigateBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
             }
-            Text("Поиск", fontSize = 22.sp)
+            Text(stringResource(R.string.search_hint), fontSize = 22.sp)
         }
 
         OutlinedTextField(
@@ -176,7 +172,7 @@ private fun InformerState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Иконка из ресурсов (SVG из Figma)
+
         Image(
             painter = painterResource(id = iconRes),
             contentDescription = null,
@@ -187,7 +183,7 @@ private fun InformerState(
 
         Text(
             text = titleText,
-            fontSize = 19.sp, // Размер как в макете
+            fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             color = Color.Black,
             textAlign = TextAlign.Center
@@ -209,7 +205,7 @@ private fun InformerState(
                 onClick = onRefreshClick,
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
             ) {
-                Text("Обновить", color = Color.White)
+                Text(stringResource(R.string.update), color = Color.White)
             }
         }
     }
@@ -224,13 +220,13 @@ private fun TrackListItem(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Загрузка картинки через Coil (AsyncImage)
+
         AsyncImage(
             model = track.artworkUrl100,
             contentDescription = null,
-            modifier = Modifier.size(45.dp), // Размер как в макете
+            modifier = Modifier.size(45.dp),
             contentScale = ContentScale.Crop,
-            error = painterResource(id = android.R.drawable.ic_menu_gallery), // Заглушка, если картинка не загрузилась
+            error = painterResource(id = android.R.drawable.ic_menu_gallery),
             placeholder = painterResource(id = android.R.drawable.ic_menu_gallery)
         )
         Spacer(modifier = Modifier.width(8.dp))

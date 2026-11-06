@@ -91,13 +91,13 @@ fun SettingsScreen(
             context.startActivity(emailIntent)
         }
 
-        // Пользовательское соглашение
+        val offerUrl = stringResource(R.string.practicum_offer_url)
+
         ActionRow(
             title = stringResource(R.string.settings_terms),
             icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         ) {
-            val url = context.getString(R.string.practicum_offer_url)
-            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(offerUrl))
             context.startActivity(browserIntent)
         }
     }
@@ -114,7 +114,7 @@ private fun SettingsHeader(onBackClick: () -> Unit) {
         IconButton(onClick = onBackClick) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Назад",
+                contentDescription = stringResource(R.string.back),
                 tint = TextColor,
             )
         }
