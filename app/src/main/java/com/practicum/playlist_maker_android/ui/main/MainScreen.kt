@@ -38,8 +38,8 @@ import com.practicum.playlist_maker_android.ui.theme.TextColor
 
 @Composable
 fun MainScreen(
-    onSearchClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {},
+    navigateToSearch: () -> Unit = {},
+    navigateToSettings: () -> Unit = {},
     ) {
     val context = LocalContext.current
 
@@ -76,8 +76,8 @@ fun MainScreen(
                 items.forEach { item ->
                     MenuRow(item = item) {
                         when (item.title) {
-                            "Поиск" -> onSearchClick()
-                            "Настройки" -> onSettingsClick()
+                            "Поиск" -> navigateToSearch()
+                            "Настройки" -> navigateToSettings()
                             else -> Toast.makeText(
                                 context,
                                 "Нажата кнопка \"${item.title}\"",
