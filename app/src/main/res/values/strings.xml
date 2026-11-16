@@ -1,5 +1,10 @@
 <resources>
     <string name="app_name">playlist-maker-android АвджянЭмиль</string>
+    <string name="app_title">Playlist maker</string>
+
+    <string name="playlists_title">Плейлисты</string>
+    <string name="favorites_title">Избранное</string>
+    <string name="in_development">Экран в разработке</string>
 
     <!-- Экран поиска -->
     <string name="search_hint">Поиск</string>
@@ -20,6 +25,9 @@
     <string name="settings_share_app">Поделиться приложением</string>
     <string name="settings_support">Написать в поддержку</string>
     <string name="settings_terms">Пользовательское соглашение</string>
+    <string name="settings_no_mail">Нет почтового клиента</string>
+    <string name="settings_no_browser">Нет браузера</string>
+
 
     <!-- Сообщение для шеринга -->
     <string name="share_app_text">Присоединяйтесь к приложению Playlist Maker!</string>

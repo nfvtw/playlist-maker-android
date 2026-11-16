@@ -47,6 +47,8 @@ dependencies {
     implementation("com.google.code.gson:gson:2.11.0")
     implementation("io.coil-kt:coil-compose:2.6.0")
     implementation(libs.koin.android)
+    implementation("io.insert-koin:koin-compose:4.1.0")
+    implementation("io.insert-koin:koin-compose-viewmodel:4.1.0")
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

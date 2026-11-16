@@ -1,8 +1,7 @@
-package com.practicum.playlist_maker_android.data.network
+package com.practicum.playlist_maker_android.data.repository
 
 import com.practicum.playlist_maker_android.data.NetworkClient
 import com.practicum.playlist_maker_android.data.Storage
-import com.practicum.playlist_maker_android.data.dto.TrackDto
 import com.practicum.playlist_maker_android.data.dto.TrackSearchResponse
 import com.practicum.playlist_maker_android.data.dto.TracksSearchRequest
 import com.practicum.playlist_maker_android.domain.api.TracksRepository
@@ -16,6 +15,7 @@ class TracksRepositoryImpl(
 
     override fun searchTracks(expression: String): List<Track> {
         val response = networkClient.doRequest(TracksSearchRequest(expression))
+
         if (response.resultCode == 200) {
             return (response as TrackSearchResponse).results.map {
                 val seconds = it.trackTimeMillis / 1000
@@ -31,6 +31,12 @@ class TracksRepositoryImpl(
     override suspend fun searchTracksContains(expression: String): List<Track> {
         delay(3000)
 
+        val response = networkClient.doRequest(TracksSearchRequest(expression))
+
+        if (response.resultCode != 200) {
+            throw Exception("Network Error: ${response.resultCode}")
+        }
+
         return storage.tracksDto
             .filter { track ->
                 track.trackName.contains(expression, ignoreCase = true) ||
@@ -40,7 +46,13 @@ class TracksRepositoryImpl(
                 val seconds = trackDto.trackTimeMillis / 1000
                 val minutes = seconds / 60
                 val trackTime = "%02d:%02d".format(minutes, seconds % 60)
-                Track(trackDto.id, trackDto.trackName, trackDto.artistName, trackTime, trackDto.artworkUrl100)
+                Track(
+                    trackDto.id,
+                    trackDto.trackName,
+                    trackDto.artistName,
+                    trackTime,
+                    trackDto.artworkUrl100
+                )
             }
     }
 }
