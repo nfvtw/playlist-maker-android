@@ -2,6 +2,7 @@ package com.practicum.playlist_maker_android.ui.settings
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.practicum.playlist_maker_android.R
 import com.practicum.playlist_maker_android.ui.theme.TextColor
 
@@ -46,6 +48,12 @@ fun SettingsScreen(
     onBackClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
+
+    val shareText = stringResource(R.string.share_app_text)
+    val supportEmail = stringResource(R.string.support_email)
+    val supportSubject = stringResource(R.string.support_email_subject)
+    val supportBody = stringResource(R.string.support_email_body)
+    val offerUrl = stringResource(R.string.practicum_offer_url)
 
     Column(
         modifier = Modifier
@@ -65,10 +73,9 @@ fun SettingsScreen(
             title = stringResource(R.string.settings_share_app),
             icon = Icons.Default.Share,
         ) {
-            val shareMessage = R.string.share_app_text
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, shareMessage)
+                putExtra(Intent.EXTRA_TEXT, shareText)
             }
             context.startActivity(Intent.createChooser(shareIntent, null))
         }
@@ -78,27 +85,29 @@ fun SettingsScreen(
             title = stringResource(R.string.settings_support),
             icon = Icons.Default.Email,
         ) {
-            val email = R.string.support_email
-            val subject = R.string.support_email_subject
-            val body = R.string.support_email_body
-
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                data = Uri.parse("mailto:")
-                putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
-                putExtra(Intent.EXTRA_SUBJECT, subject)
-                putExtra(Intent.EXTRA_TEXT, body)
+                data = "mailto:".toUri()
+                putExtra(Intent.EXTRA_EMAIL, arrayOf(supportEmail))
+                putExtra(Intent.EXTRA_SUBJECT, supportSubject)
+                putExtra(Intent.EXTRA_TEXT, supportBody)
             }
-            context.startActivity(emailIntent)
+            if (emailIntent.resolveActivity(context.packageManager) != null) {
+                context.startActivity(emailIntent)
+            } else {
+                Toast.makeText(context, R.string.settings_no_mail, Toast.LENGTH_SHORT).show()
+            }
         }
-
-        val offerUrl = stringResource(R.string.practicum_offer_url)
 
         ActionRow(
             title = stringResource(R.string.settings_terms),
             icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         ) {
-            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(offerUrl))
-            context.startActivity(browserIntent)
+            val browserIntent = Intent(Intent.ACTION_VIEW, offerUrl.toUri())
+            if (browserIntent.resolveActivity(context.packageManager) != null) {
+                context.startActivity(browserIntent)
+            } else {
+                Toast.makeText(context, R.string.settings_no_browser, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

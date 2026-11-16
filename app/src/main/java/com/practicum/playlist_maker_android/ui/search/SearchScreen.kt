@@ -33,13 +33,14 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.text.font.FontWeight
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SearchScreen(
-    searchViewModel: SearchViewModel,
     navigateToDetailScreen: (Track) -> Unit,
     navigateBack: () -> Unit
 ) {
+    val searchViewModel: SearchViewModel = koinViewModel()
     val screenState by searchViewModel.searchScreenState.collectAsState()
     var text by rememberSaveable  { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
@@ -149,8 +150,8 @@ private fun SearchResults(
 
         is SearchState.Fail -> {
             InformerState(
-                iconRes = R.drawable.ic_no_results,
-                titleText = stringResource(R.string.no_tracks_found),
+                iconRes = R.drawable.ic_no_internet,
+                titleText = stringResource(R.string.no_internet_subtitle),
                 showRefreshButton = true,
                 onRefreshClick = onRefreshClick
             )

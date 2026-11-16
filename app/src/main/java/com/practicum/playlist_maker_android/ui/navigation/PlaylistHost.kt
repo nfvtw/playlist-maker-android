@@ -11,7 +11,8 @@ import com.practicum.playlist_maker_android.ui.main.MainScreen
 import com.practicum.playlist_maker_android.ui.search.DetailsScreen
 import com.practicum.playlist_maker_android.ui.search.SearchScreen
 import com.practicum.playlist_maker_android.ui.settings.SettingsScreen
-import com.practicum.playlist_maker_android.ui.view_model.SearchViewModel
+import com.practicum.playlist_maker_android.ui.playlist.PlaylistScreen
+import com.practicum.playlist_maker_android.ui.favorites.FavoritesScreen
 
 @Composable
 fun PlaylistHost(
@@ -19,7 +20,6 @@ fun PlaylistHost(
     startDestination: String = "main",
     navController: NavHostController,
     gson: Gson,
-    searchViewModel: SearchViewModel
 ) {
     NavHost(
         navController = navController,
@@ -29,13 +29,14 @@ fun PlaylistHost(
         composable(route = "main") {
             MainScreen(
                 navigateToSearch = { navController.navigate("search") },
-                navigateToSettings = { navController.navigate("setting") }
+                navigateToSettings = { navController.navigate("setting") },
+                navigateToPlaylists = { navController.navigate("playlists") },
+                navigateToFavorites = { navController.navigate("favorites") }
             )
         }
 
         composable(route = "search") {
             SearchScreen(
-                searchViewModel = searchViewModel,
                 navigateToDetailScreen = { track ->
                     val trackJson = gson.toJson(track)
                     navController.navigate("details/$trackJson")
@@ -54,6 +55,18 @@ fun PlaylistHost(
 
         composable(route = "setting") {
             SettingsScreen(
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(route = "playlists") {
+            PlaylistScreen(
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(route = "favorites") {
+            FavoritesScreen(
                 onBackClick = { navController.popBackStack() }
             )
         }

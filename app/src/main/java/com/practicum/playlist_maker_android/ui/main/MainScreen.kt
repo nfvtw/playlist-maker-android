@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,11 +36,14 @@ import androidx.compose.ui.unit.sp
 import com.practicum.playlist_maker_android.ui.theme.BlueColor
 import com.practicum.playlist_maker_android.ui.theme.ChevronColor
 import com.practicum.playlist_maker_android.ui.theme.TextColor
+import com.practicum.playlist_maker_android.R
 
 @Composable
 fun MainScreen(
     navigateToSearch: () -> Unit = {},
     navigateToSettings: () -> Unit = {},
+    navigateToPlaylists: () -> Unit = {},
+    navigateToFavorites: () -> Unit = {},
     ) {
     val context = LocalContext.current
 
@@ -56,7 +60,7 @@ fun MainScreen(
             .background(BlueColor),
     ) {
         Text(
-            text = "Playlist maker",
+            text = stringResource(R.string.app_title),
             color = Color.White,
             style = MaterialTheme.typography.titleLarge,   // вместо fontSize + fontWeight
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
@@ -78,11 +82,8 @@ fun MainScreen(
                         when (item.title) {
                             "Поиск" -> navigateToSearch()
                             "Настройки" -> navigateToSettings()
-                            else -> Toast.makeText(
-                                context,
-                                "Нажата кнопка \"${item.title}\"",
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            "Плейлисты" -> navigateToPlaylists()
+                            "Избранное" -> navigateToFavorites()
                         }
                     }
                 }
