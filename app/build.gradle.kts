@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.practicum.playlist_maker_android"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1 // или 2, если установили 37.2
+        }
     }
 
     defaultConfig {
@@ -46,6 +48,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("com.google.code.gson:gson:2.11.0")
     implementation("io.coil-kt:coil-compose:2.6.0")
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.koin.android)
     implementation("io.insert-koin:koin-compose:4.1.0")
     implementation("io.insert-koin:koin-compose-viewmodel:4.1.0")
