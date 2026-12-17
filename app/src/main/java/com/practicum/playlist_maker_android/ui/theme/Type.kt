@@ -8,72 +8,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.practicum.playlist_maker_android.R
 
+// Семейство шрифтов
 val YsDisplayFamily = FontFamily(
-    Font(R.font.ys_display_regular, FontWeight.Normal),   // 400
-    Font(R.font.ys_display_bold, FontWeight.Bold),        // 700
+    Font(R.font.ys_display_regular, FontWeight.Normal),
+    Font(R.font.ys_display_bold, FontWeight.Bold)
 )
 
 val Typography = Typography(
+    titleLarge = TextStyle(
+        fontFamily = YsDisplayFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 22.sp,
+    ),
+    // Кнопки вроде "Создать" (16sp, Medium)
+    titleMedium = TextStyle(
+        fontFamily = YsDisplayFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+    ),
     bodyLarge = TextStyle(
         fontFamily = YsDisplayFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.sp,
     ),
     bodyMedium = TextStyle(
         fontFamily = YsDisplayFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-    ),
-    bodySmall = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
-    ),
-    titleLarge = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 18.sp,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 11.sp,
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = YsDisplayFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-    ),
+    )
 )

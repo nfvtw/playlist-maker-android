@@ -11,8 +11,11 @@ import com.practicum.playlist_maker_android.ui.main.MainScreen
 import com.practicum.playlist_maker_android.ui.search.DetailsScreen
 import com.practicum.playlist_maker_android.ui.search.SearchScreen
 import com.practicum.playlist_maker_android.ui.settings.SettingsScreen
-import com.practicum.playlist_maker_android.ui.playlist.PlaylistScreen
 import com.practicum.playlist_maker_android.ui.favorites.FavoritesScreen
+import com.practicum.playlist_maker_android.ui.details.TrackDetailsScreen
+import com.practicum.playlist_maker_android.ui.playlists.NewPlaylistScreen
+import com.practicum.playlist_maker_android.ui.playlists.PlaylistDetailsScreen
+import com.practicum.playlist_maker_android.ui.playlists.PlaylistsScreen
 
 @Composable
 fun PlaylistHost(
@@ -37,11 +40,11 @@ fun PlaylistHost(
 
         composable(route = "search") {
             SearchScreen(
-                navigateToDetailScreen = { track ->
+                onBackClick = { navController.popBackStack() },
+                onClick = { track ->
                     val trackJson = gson.toJson(track)
                     navController.navigate("details/$trackJson")
-                },
-                navigateBack = { navController.popBackStack() }
+                }
             )
         }
 
@@ -49,7 +52,10 @@ fun PlaylistHost(
             val trackJson = backStackEntry.arguments?.getString("trackJson")
             if (trackJson != null) {
                 val track = gson.fromJson(trackJson, Track::class.java)
-                DetailsScreen(track = track)
+                TrackDetailsScreen(
+                    track = track,
+                    onBackClick = { navController.popBackStack() }
+                )
             }
         }
 
@@ -60,8 +66,35 @@ fun PlaylistHost(
         }
 
         composable(route = "playlists") {
-            PlaylistScreen(
-                onBackClick = { navController.popBackStack() }
+            PlaylistsScreen(
+                onBackClick = { navController.popBackStack() },
+                onAddPlaylistClick = { navController.navigate("new_playlist") },
+                onPlaylistClick = { playlistId ->
+                    // Навигация на экран деталей плейлиста, передаем ID в URL
+                    navController.navigate("playlist_details/$playlistId")
+                }
+            )
+        }
+
+        composable(route = "playlist_details/{playlistId}") { backStackEntry ->
+            val playlistId = backStackEntry.arguments?.getString("playlistId")?.toLongOrNull()
+            if (playlistId != null) {
+                PlaylistDetailsScreen(
+                    playlistId = playlistId,
+                    onBackClick = { navController.popBackStack() },
+                    onTrackClick = { track ->
+                        val trackJson = gson.toJson(track)
+                        navController.navigate("details/$trackJson")
+                    },
+                    onPlaylistDeleted = { navController.popBackStack() } // При удалении возвращаемся в список
+                )
+            }
+        }
+
+        composable(route = "new_playlist") {
+            NewPlaylistScreen(
+                onBackClick = { navController.popBackStack() },
+                onSaveClick = { navController.popBackStack() } // После сохранения возвращаемся к списку
             )
         }
 
