@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
@@ -23,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.practicum.playlist_maker_android.R
-import com.practicum.playlist_maker_android.domain.model.Playlist
 import com.practicum.playlist_maker_android.domain.model.Track
 import com.practicum.playlist_maker_android.ui.components.ScreenHeader
 import com.practicum.playlist_maker_android.ui.view_model.PlaylistDetailsViewModel
@@ -35,19 +33,17 @@ fun PlaylistDetailsScreen(
     playlistId: Long,
     onBackClick: () -> Unit,
     onTrackClick: (Track) -> Unit,
-    onPlaylistDeleted: () -> Unit // Коллбэк, чтобы вернуться назад после удаления
+    onPlaylistDeleted: () -> Unit
 ) {
     val viewModel: PlaylistDetailsViewModel = koinViewModel()
     val playlist by viewModel.playlist.collectAsState()
 
-    // Загружаем плейлист при старте
     LaunchedEffect(playlistId) {
         viewModel.loadPlaylist(playlistId)
     }
 
     var showMenu by remember { mutableStateOf(false) }
 
-    // Если плейлист еще грузится или удален, показываем пустой экран
     if (playlist == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
@@ -76,16 +72,14 @@ fun PlaylistDetailsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalAlignment = Alignment.Start
+                        .padding(horizontal = 16.dp)
                 ) {
-                    // Обложка
+                    // Обложка слева, как на макете
                     AsyncImage(
                         model = currentPlaylist.coverImageUri,
                         contentDescription = null,
                         modifier = Modifier
                             .size(200.dp)
-                            .align(Alignment.CenterHorizontally)
                             .clip(RoundedCornerShape(8.dp)),
                         contentScale = ContentScale.Crop,
                         placeholder = painterResource(id = R.drawable.ic_placeholder),
@@ -94,68 +88,75 @@ fun PlaylistDetailsScreen(
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Название и меню
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    // Название плейлиста
+                    Text(
+                        text = currentPlaylist.name,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
+
+                    // Описание (если есть)
+                    if (currentPlaylist.description.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = currentPlaylist.name,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold,
+                            text = currentPlaylist.description,
+                            style = MaterialTheme.typography.titleLarge,
                             color = Color.Black
                         )
-
-                        // Меню с тремя точками
-                        Box {
-                            IconButton(onClick = { showMenu = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.MoreVert,
-                                    contentDescription = "Меню",
-                                    tint = Color.Black
-                                )
-                            }
-                            DropdownMenu(
-                                expanded = showMenu,
-                                onDismissRequest = { showMenu = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text("Удалить плейлист") },
-                                    onClick = {
-                                        showMenu = false
-                                        viewModel.deletePlaylist(currentPlaylist.id)
-                                        onPlaylistDeleted() // Возвращаемся назад
-                                    }
-                                )
-                            }
-                        }
                     }
 
-                    // Описание (или год)
-                    if (currentPlaylist.description.isNotBlank()) {
-                        Text(
-                            text = currentPlaylist.name,
-                            style = MaterialTheme.typography.titleLarge, // 22sp Medium
-                        )
-                    }
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                    // Статистика (треки и время)
-                    // Пока время не считаем (так как нет логики), просто выведем кол-во
+                    // Статистика: минуты • треки
                     Text(
-                        text = "0 минут • ${getTracksCountText(currentPlaylist.tracks.size)}", // <-- Заменили
+                        text = "${formatMinutes(calculateTotalMinutes(currentPlaylist.tracks))} • ${getTracksCountText(currentPlaylist.tracks.size)}",
                         fontSize = 14.sp,
                         color = Color.Gray
                     )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Меню (три точки) под статистикой, слева
+                    Box {
+                        IconButton(
+                            onClick = { showMenu = true },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = "Меню",
+                                tint = Color.Black
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showMenu,
+                            onDismissRequest = { showMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Удалить плейлист") },
+                                onClick = {
+                                    showMenu = false
+                                    viewModel.deletePlaylist(currentPlaylist.id)
+                                    onPlaylistDeleted()
+                                }
+                            )
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
                 }
             }
 
-            // Список треков в плейлисте
+            // Список треков
             if (currentPlaylist.tracks.isEmpty()) {
                 item {
-                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text("В плейлисте пока нет треков", color = Color.Gray)
                     }
                 }
@@ -169,7 +170,25 @@ fun PlaylistDetailsScreen(
     }
 }
 
-// Компонент для отображения трека (упрощенная копия того, что на экране поиска)
+private fun calculateTotalMinutes(tracks: List<Track>): Int {
+    val totalSeconds = tracks.sumOf { track ->
+        val parts = track.trackTime.split(":")
+        val minutes = parts.getOrNull(0)?.toIntOrNull() ?: 0
+        val seconds = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        minutes * 60 + seconds
+    }
+    return totalSeconds / 60
+}
+
+private fun formatMinutes(minutes: Int): String {
+    return when {
+        minutes % 100 in 11..14 -> "$minutes минут"
+        minutes % 10 == 1 -> "$minutes минута"
+        minutes % 10 in 2..4 -> "$minutes минуты"
+        else -> "$minutes минут"
+    }
+}
+
 @Composable
 fun PlaylistTrackItem(track: Track, onClick: () -> Unit) {
     Row(
@@ -182,16 +201,18 @@ fun PlaylistTrackItem(track: Track, onClick: () -> Unit) {
         AsyncImage(
             model = track.image,
             contentDescription = null,
-            modifier = Modifier.size(45.dp).clip(RoundedCornerShape(4.dp)),
+            modifier = Modifier
+                .size(45.dp)
+                .clip(RoundedCornerShape(4.dp)),
             contentScale = ContentScale.Crop,
-            error = painterResource(id = android.R.drawable.ic_menu_gallery),
-            placeholder = painterResource(id = android.R.drawable.ic_menu_gallery)
+            error = painterResource(id = R.drawable.ic_placeholder),
+            placeholder = painterResource(id = R.drawable.ic_placeholder)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = track.trackName,
-                style = MaterialTheme.typography.bodyLarge, // 16sp Regular
+                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

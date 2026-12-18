@@ -23,7 +23,9 @@ class DatabaseMock() {
         val filteredPlaylists = mutableListOf<Playlist>()
         playlists.forEach { playlist ->
             val trackIds = playlistTrackRefs.filter { it.first == playlist.id }.map { it.second }
-            val playlistTracks = tracks.filter { it.id in trackIds }
+            val playlistTracks = trackIds.mapNotNull { trackId ->
+                tracks.find { it.id == trackId }
+            }
             filteredPlaylists.add(playlist.copy(tracks = playlistTracks))
         }
         emit(filteredPlaylists.toList())
@@ -33,7 +35,9 @@ class DatabaseMock() {
         val playlist = playlists.find { it.id == id }
         if (playlist != null) {
             val trackIds = playlistTrackRefs.filter { it.first == id }.map { it.second }
-            val playlistTracks = tracks.filter { it.id in trackIds }
+            val playlistTracks = trackIds.mapNotNull { trackId ->
+                tracks.find { it.id == trackId }
+            }
             emit(playlist.copy(tracks = playlistTracks))
         } else {
             emit(null)
@@ -41,7 +45,15 @@ class DatabaseMock() {
     }
 
     fun addNewPlaylist(name: String, description: String, coverImageUri: String?) {
-        playlists.add(Playlist(id = playlistIdCounter.incrementAndGet(), name = name, description = description, coverImageUri = coverImageUri, tracks = emptyList()))
+        playlists.add(
+            Playlist(
+                id = playlistIdCounter.incrementAndGet(),
+                name = name,
+                description = description,
+                coverImageUri = coverImageUri,
+                tracks = emptyList()
+            )
+        )
     }
 
     fun deletePlaylistById(playlistId: Long) {
@@ -49,8 +61,11 @@ class DatabaseMock() {
         playlistTrackRefs.removeIf { it.first == playlistId }
     }
 
-    fun addTrackToPlaylist(trackId: Long, playlistId: Long) {
-        playlistTrackRefs.add(playlistId to trackId)
+    fun addTrackToPlaylist(track: Track, playlistId: Long) {
+        insertTrack(track)
+        if (playlistTrackRefs.none { it.first == playlistId && it.second == track.id }) {
+            playlistTrackRefs.add(playlistId to track.id)
+        }
     }
 
     fun removeTrackFromPlaylist(trackId: Long, playlistId: Long) {

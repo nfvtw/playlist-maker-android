@@ -1,5 +1,6 @@
 package com.practicum.playlist_maker_android.ui.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -8,7 +9,6 @@ import androidx.navigation.compose.composable
 import com.google.gson.Gson
 import com.practicum.playlist_maker_android.domain.model.Track
 import com.practicum.playlist_maker_android.ui.main.MainScreen
-import com.practicum.playlist_maker_android.ui.search.DetailsScreen
 import com.practicum.playlist_maker_android.ui.search.SearchScreen
 import com.practicum.playlist_maker_android.ui.settings.SettingsScreen
 import com.practicum.playlist_maker_android.ui.favorites.FavoritesScreen
@@ -42,7 +42,7 @@ fun PlaylistHost(
             SearchScreen(
                 onBackClick = { navController.popBackStack() },
                 onClick = { track ->
-                    val trackJson = gson.toJson(track)
+                    val trackJson = Uri.encode(gson.toJson(track))
                     navController.navigate("details/$trackJson")
                 }
             )
@@ -70,7 +70,6 @@ fun PlaylistHost(
                 onBackClick = { navController.popBackStack() },
                 onAddPlaylistClick = { navController.navigate("new_playlist") },
                 onPlaylistClick = { playlistId ->
-                    // Навигация на экран деталей плейлиста, передаем ID в URL
                     navController.navigate("playlist_details/$playlistId")
                 }
             )
@@ -83,10 +82,10 @@ fun PlaylistHost(
                     playlistId = playlistId,
                     onBackClick = { navController.popBackStack() },
                     onTrackClick = { track ->
-                        val trackJson = gson.toJson(track)
+                        val trackJson = Uri.encode(gson.toJson(track))
                         navController.navigate("details/$trackJson")
                     },
-                    onPlaylistDeleted = { navController.popBackStack() } // При удалении возвращаемся в список
+                    onPlaylistDeleted = { navController.popBackStack() }
                 )
             }
         }
@@ -94,7 +93,7 @@ fun PlaylistHost(
         composable(route = "new_playlist") {
             NewPlaylistScreen(
                 onBackClick = { navController.popBackStack() },
-                onSaveClick = { navController.popBackStack() } // После сохранения возвращаемся к списку
+                onSaveClick = { navController.popBackStack() }
             )
         }
 

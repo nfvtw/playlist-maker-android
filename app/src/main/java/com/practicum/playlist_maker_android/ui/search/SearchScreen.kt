@@ -2,52 +2,51 @@ package com.practicum.playlist_maker_android.ui.search
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable // Нужен для onLongClick
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.practicum.playlist_maker_android.R
 import com.practicum.playlist_maker_android.domain.model.Track
+import com.practicum.playlist_maker_android.ui.components.ScreenHeader
 import com.practicum.playlist_maker_android.ui.view_model.SearchState
 import com.practicum.playlist_maker_android.ui.view_model.SearchViewModel
 import org.koin.compose.viewmodel.koinViewModel
-import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import com.practicum.playlist_maker_android.ui.components.ScreenHeader
 
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit,
-    onClick: (Track) -> Unit // Передаем сам Track, а не индекс
+    onClick: (Track) -> Unit
 ) {
     val searchViewModel: SearchViewModel = koinViewModel()
     val screenState by searchViewModel.searchScreenState.collectAsState()
@@ -74,14 +73,11 @@ fun SearchScreen(
         historyList = searchViewModel.getHistoryList()
     }
 
-    Column(
-        modifier = modifier.fillMaxSize()
-    ) {
-        // Хедер (Назад + Заголовок)
+    Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(
             title = stringResource(R.string.search_title),
             onBackClick = onBackClick,
-            modifier = Modifier.padding(horizontal = 4.dp) // Если нужен отступ от краев
+            modifier = Modifier.padding(horizontal = 4.dp)
         )
 
         Column(
@@ -89,19 +85,14 @@ fun SearchScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         ) {
-            // Поле поиска
             OutlinedTextField(
                 value = text,
                 singleLine = true,
-                onValueChange = { newText ->
-                    text = newText
-                },
+                onValueChange = { newText -> text = newText },
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
-                    .onFocusChanged { focusState ->
-                        isFocused = focusState.isFocused
-                    },
+                    .onFocusChanged { focusState -> isFocused = focusState.isFocused },
                 shape = RoundedCornerShape(8.dp),
                 placeholder = { Text(stringResource(R.string.search_tracks_placeholder)) },
                 leadingIcon = {
@@ -113,6 +104,7 @@ fun SearchScreen(
                             modifier = Modifier.clickable {
                                 text = ""
                                 searchViewModel.clearSearch()
+                                focusManager.clearFocus()
                             },
                             imageVector = Icons.Filled.Clear,
                             contentDescription = "Очистить"
@@ -121,44 +113,36 @@ fun SearchScreen(
                 },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Done // Кнопка "Готово" (галочка или стрелочка), как на экране плейлиста
+                    imeAction = ImeAction.Done
                 ),
                 keyboardActions = KeyboardActions(
                     onDone = {
                         if (text.isNotEmpty()) {
-                            // Принудительно обновляем запрос во ViewModel
                             searchViewModel.updateQuery(text)
-                            // Закрываем клавиатуру
                             focusManager.clearFocus()
                         }
                     }
                 )
             )
 
-            // Отображение истории (если в фокусе и пусто)
             if (isFocused && text.isEmpty() && historyList.isNotEmpty()) {
                 HistoryRequests(
                     historyList = historyList,
-                    onClick = { word ->
-                        text = word
-                    }
+                    onClick = { word -> text = word }
                 )
             }
 
             when (val state = screenState) {
                 is SearchState.Initial -> {
-                    if (text.isEmpty()) {
-                    } else {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
-                        }
-                    }
+                    // ничего не показываем
                 }
+
                 is SearchState.Searching -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
                 }
+
                 is SearchState.Success -> {
                     if (state.foundList.isEmpty()) {
                         InformerState(
@@ -177,14 +161,13 @@ fun SearchScreen(
                         }
                     }
                 }
+
                 is SearchState.Fail -> {
                     InformerState(
                         iconRes = R.drawable.ic_no_internet,
-                        titleText = stringResource(R.string.no_internet),
-                        subtitleText = stringResource(R.string.no_internet_subtitle),
+                        titleText = stringResource(R.string.server_error),
                         showRefreshButton = true,
-                        onRefreshClick = { searchViewModel.updateQuery(text) }
-                        // Примечание: чтобы обновить поиск, мы просто заново отправляем текст во ViewModel
+                        onRefreshClick = { searchViewModel.retry() }
                     )
                 }
             }
@@ -226,7 +209,6 @@ fun HistoryRequests(
     }
 }
 
-// Обновленный TrackListItem (с использованием Coil, как мы делали ранее)
 @Composable
 fun TrackListItem(
     track: Track,
@@ -239,24 +221,27 @@ fun TrackListItem(
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Если картинок нет, используем заглушку
-        Icon(
-            painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+        AsyncImage(
+            model = track.image.ifBlank { null },
             contentDescription = null,
-            modifier = Modifier.size(45.dp),
-            tint = Color.Gray
+            modifier = Modifier
+                .size(45.dp)
+                .clip(RoundedCornerShape(4.dp)),
+            contentScale = ContentScale.Crop,
+            placeholder = painterResource(id = R.drawable.ic_placeholder),
+            error = painterResource(id = R.drawable.ic_placeholder)
         )
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = track.trackName,
-                style = MaterialTheme.typography.bodyLarge, // 16sp Regular
+                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = "${track.artistName} • ${track.trackTime}",
-                style = MaterialTheme.typography.bodyMedium, // 12sp Regular
+                style = MaterialTheme.typography.bodyMedium,
                 color = Color.Gray
             )
         }
